@@ -1,0 +1,37 @@
+services:
+  pasarguard-panel:
+    image: pasarguard/panel:latest
+    container_name: 'pasarguard-panel'
+    hostname: pasarguard-panel
+    restart: always
+    environment:
+      UVICORN_PORT: 8000
+      UVICORN_HOST: "YOUR_DOMAIN"
+      UVICORN_SSL_CERTFILE: "/var/lib/pasarguard-cert/certificate.crt"
+      UVICORN_SSL_KEYFILE: "/var/lib/pasarguard-cert/privateKey.key"
+      UVICORN_SSL_CA_TYPE: "private"
+      SQLALCHEMY_DATABASE_URL: "sqlite+aiosqlite:////var/lib/pasarguard/db.sqlite3"
+      DEBUG: false
+      DOCS: false
+
+    network_mode: host
+    volumes:
+      - /opt/pasarguard/base:/var/lib/pasarguard
+      - /opt/pasarguard/cert:/var/lib/pasarguard-cert
+
+  pasarguard-node:
+    image: pasarguard/node:latest
+    container_name: 'pasarguard-node'
+    hostname: pasarguard-node
+    restart: always
+    environment:
+      SERVICE_PORT: 62050
+      SERVICE_PROTOCOL: "grpc"
+      SSL_CERT_FILE: "/var/lib/pg-node/node_cert.pem"
+      SSL_KEY_FILE: "/var/lib/pg-node/node_key.pem"
+      GENERATED_CONFIG_PATH: "/var/lib/pg-node"
+      API_KEY: "YOUR_API_KEY"
+
+    network_mode: host
+    volumes:
+      - /opt/pasarguard/node:/var/lib/pg-node
